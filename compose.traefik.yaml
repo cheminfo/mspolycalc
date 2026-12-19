@@ -12,22 +12,13 @@ services:
     labels:
       - 'traefik.enable=true'
       - 'traefik.docker.network=traefik'
-      # Canonical router: serve the app on www.polycalc.org
+      # Only www: polycalc.org does not resolve to this host, so a router for it
+      # could never get a certificate. Infomaniak redirects it here.
       - 'traefik.http.routers.mspolycalc.rule=Host(`www.polycalc.org`)'
       - 'traefik.http.routers.mspolycalc.entrypoints=websecure'
       - 'traefik.http.routers.mspolycalc.tls=true'
       - 'traefik.http.routers.mspolycalc.tls.certresolver=letsencrypt'
       - 'traefik.http.services.mspolycalc.loadbalancer.server.port=80'
-      # Redirect router: 301 the apex to the canonical name so the same page is
-      # not served under two names.
-      - 'traefik.http.routers.mspolycalc-alt.rule=Host(`polycalc.org`)'
-      - 'traefik.http.routers.mspolycalc-alt.entrypoints=websecure'
-      - 'traefik.http.routers.mspolycalc-alt.tls=true'
-      - 'traefik.http.routers.mspolycalc-alt.tls.certresolver=letsencrypt'
-      - 'traefik.http.routers.mspolycalc-alt.middlewares=mspolycalc-to-canonical'
-      - 'traefik.http.middlewares.mspolycalc-to-canonical.redirectregex.regex=^https?://[^/]+/(.*)'
-      - 'traefik.http.middlewares.mspolycalc-to-canonical.redirectregex.replacement=https://www.polycalc.org/$${1}'
-      - 'traefik.http.middlewares.mspolycalc-to-canonical.redirectregex.permanent=true'
     init: true
     read_only: true
     security_opt:
